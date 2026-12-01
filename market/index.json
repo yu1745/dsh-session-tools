@@ -432,6 +432,18 @@
       },
       "versions": [
         {
+          "version": "1.0.5",
+          "publishTimestamp": 1796118736,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/yu1745/dsh-cot-translation",
+            "commit": "66252b355d558d94f6c0aa1f5bb7dd41f800a4d6"
+          },
+          "engines": {
+            "dsh": "^0.2.2-rc.3"
+          }
+        },
+        {
           "version": "1.0.4",
           "publishTimestamp": 1795067496,
           "source": {
