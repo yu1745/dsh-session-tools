@@ -1,20 +1,26 @@
 {
   "name": "@local/dsh-task-bell",
-  "version": "2.0.3",
+  "version": "2.0.4",
   "dependencies": {
-    "@deepseek-ai/cordis": "~4.1.0",
-    "@deepseek-ai/schemastery": "^3.18.1",
+    "@deepseek-ai/cordis": "~4.2.0-alpha.3",
+    "@deepseek-ai/schemastery": "~3.20.0-alpha.3",
     "web-push": "3.6.7",
     "zod": "4.6.6",
-    "@deepseek-ai/dsh-typert-protocol": "^0.2.2-rc.3"
+    "@deepseek-ai/dsh-typert-protocol": "0.2.3-alpha.4"
   },
   "type": "module",
   "description": "Session tools: task notifications, independent workspaces and configurable auto-archive",
   "license": "MIT",
   "author": "yu1745",
-  "repository": { "type": "git", "url": "git+https://github.com/yu1745/dsh-session-tools.git" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yu1745/dsh-session-tools.git"
+  },
   "homepage": "https://github.com/yu1745/dsh-session-tools#readme",
-  "engines": { "node": ">=22", "dsh": "^0.2.2-rc.3" },
+  "engines": {
+    "node": ">=22",
+    "dsh": "^0.2.3-alpha.4"
+  },
   "exports": {
     ".": "./index.js",
     "./client": "./lib/client.js",
