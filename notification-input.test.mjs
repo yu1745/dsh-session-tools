@@ -48,22 +48,31 @@ test('installed DSH registry replays history on first read and restores checkpoi
   const require = createRequire(process.env.DSH_INSTALL_DIR + '/package.json');
   const { Context } = require('@deepseek-ai/cordis');
   const { SessionProjectionRegistry } = require('@deepseek-ai/dsh-session-projection');
-  const { Session } = require('@deepseek-ai/dsh-session');
+  const { Session } = require('@deepseek-ai/dsh-session-store');
+  const { buildSessionHeader, checkSessionLog } = require('@deepseek-ai/dsh-session');
+  const { ArraySessionData, SessionDataService } = require('@deepseek-ai/dsh-session-data');
   const ctx = new Context();
+  const data = new SessionDataService(ctx);
+  ctx.set('sessionData', data);
   const registry = new SessionProjectionRegistry(ctx);
-  const session = Session.create('task-bell-notification-test');
+  const id = 'task-bell-notification-test';
+  const log = checkSessionLog(id, buildSessionHeader(id), undefined, undefined, 'create');
+  const session = Session.fromData(new ArraySessionData(log), { mode: 'create' });
   const appendMessage = kind => session.append('user/message', { role: 'user', id: 'message-' + session.seq, source: { kind }, content: [{ type: 'text', text: 'fixture' }] }, { surfaceOp: 'append' });
   session.append('turn/start', { turn: 1 }); appendMessage('user');
   session.append('turn/end', { turn: 1, reason: { kind: 'completed' } });
   const handle = await registry.register(unit);
   try {
     assert.equal(handle.stateOf(session).actionable, true);
-    const checkpoint = registry.checkpoint(session);
+    const { value, meta } = data.getState(session, unit.key);
+    const checkpoint = { [unit.key]: { ver: meta.stateVersion, seq: meta.seq, val: value } };
+    assert.equal(data.states.decodeCheckpoint(checkpoint).states[unit.key].actionable, true);
     session.append('turn/start', { turn: 2 }); appendMessage('tool-jobs');
     session.append('turn/end', { turn: 2, reason: { kind: 'completed' } });
     assert.equal(handle.stateOf(session).actionable, false);
     const events = session.snapshotEvents(0);
-    const restored = registry.restore(checkpoint, events, 0, session.header, session.inheritedEventCount);
-    assert.equal(restored.checkpoint[unit.key].val.actionable, false);
+    const restored = new ArraySessionData(checkSessionLog(id, session.header, events, undefined, 'restore'));
+    data.states.restoreFromCheckpoint(restored, checkpoint);
+    assert.deepEqual(handle.stateOf(restored), { turn: 2, actionable: false });
   } finally { await handle.dispose(); await ctx.fiber.dispose(); }
 });
