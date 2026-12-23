@@ -27,6 +27,30 @@
       },
       "versions": [
         {
+          "version": "2.0.6",
+          "publishTimestamp": 1798050755,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/yu1745/dsh-session-tools",
+            "commit": "c9f984be7e65c42bff5454597291d43619d4f405"
+          },
+          "engines": {
+            "dsh": "^0.4.0-alpha.1"
+          }
+        },
+        {
+          "version": "2.0.5",
+          "publishTimestamp": 1797485751,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/yu1745/dsh-session-tools",
+            "commit": "df97f44bfe12c1d0c28afe91b9f6617e2a6837f6"
+          },
+          "engines": {
+            "dsh": "^0.3.0-rc.3"
+          }
+        },
+        {
           "version": "2.0.4",
           "publishTimestamp": 1796890771,
           "source": {
@@ -92,6 +116,18 @@
         "url": "https://github.com/yu1745/dsh-agy-acp"
       },
       "versions": [
+        {
+          "version": "1.0.10",
+          "publishTimestamp": 1798050714,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/yu1745/dsh-agy-acp",
+            "commit": "45e25511b1666ba6244e79c1cc6459bce5855297"
+          },
+          "engines": {
+            "dsh": "^0.4.0-alpha.1"
+          }
+        },
         {
           "version": "1.0.9",
           "publishTimestamp": 1796890785,
@@ -232,6 +268,30 @@
       },
       "versions": [
         {
+          "version": "1.0.7",
+          "publishTimestamp": 1798050714,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/yu1745/dsh-web-reader",
+            "commit": "0081a60aeeb02ae7016f2f9b4515be7501f3bfbc"
+          },
+          "engines": {
+            "dsh": "^0.4.0-alpha.1"
+          }
+        },
+        {
+          "version": "1.0.6",
+          "publishTimestamp": 1797485723,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/yu1745/dsh-web-reader",
+            "commit": "f21062d1f36985abf670902fcfb36cf15c73d831"
+          },
+          "engines": {
+            "dsh": "^0.3.0-rc.3"
+          }
+        },
+        {
           "version": "1.0.5",
           "publishTimestamp": 1796890771,
           "source": {
@@ -310,6 +370,18 @@
         "url": "https://github.com/yu1745/dsh-codex-fast"
       },
       "versions": [
+        {
+          "version": "1.0.8",
+          "publishTimestamp": 1798050714,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/yu1745/dsh-codex-fast",
+            "commit": "d3bf000b4a7e00b4c072050ce0a460e267ae072c"
+          },
+          "engines": {
+            "dsh": "^0.4.0-alpha.1"
+          }
+        },
         {
           "version": "1.0.7",
           "publishTimestamp": 1796890785,
@@ -426,6 +498,30 @@
       },
       "versions": [
         {
+          "version": "1.0.5",
+          "publishTimestamp": 1798050714,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/yu1745/dsh-session-shortcuts",
+            "commit": "2dfb2cb5ccc60c47a45a9f17881578bbecc15d91"
+          },
+          "engines": {
+            "dsh": "^0.4.0-alpha.1"
+          }
+        },
+        {
+          "version": "1.0.4",
+          "publishTimestamp": 1797485742,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/yu1745/dsh-session-shortcuts",
+            "commit": "1c08aab5e6c73606466af54a842e6bbc8244daaa"
+          },
+          "engines": {
+            "dsh": "^0.3.0-rc.3"
+          }
+        },
+        {
           "version": "1.0.3",
           "publishTimestamp": 1796890771,
           "source": {
@@ -491,6 +587,18 @@
         "url": "https://github.com/yu1745/dsh-cot-translation"
       },
       "versions": [
+        {
+          "version": "1.0.7",
+          "publishTimestamp": 1798050714,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/yu1745/dsh-cot-translation",
+            "commit": "cc049eb78599052e2d68899d7aefb194c48abd39"
+          },
+          "engines": {
+            "dsh": "^0.4.0-alpha.1"
+          }
+        },
         {
           "version": "1.0.6",
           "publishTimestamp": 1796890785,
