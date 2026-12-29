@@ -27,6 +27,18 @@
       },
       "versions": [
         {
+          "version": "2.0.10",
+          "publishTimestamp": 1798557254,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/yu1745/dsh-session-tools",
+            "commit": "c03d8fe74037f10a970a165262b0afd392e34f39"
+          },
+          "engines": {
+            "dsh": "^0.4.0-alpha.1"
+          }
+        },
+        {
           "version": "2.0.9",
           "publishTimestamp": 1798557059,
           "source": {
