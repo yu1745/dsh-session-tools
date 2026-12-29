@@ -6,9 +6,10 @@ import vm from 'node:vm';
 const source = await readFile(new URL('./client.js', import.meta.url), 'utf8');
 const origin = 'https://dsh.example';
 
-function client({ permission = 'granted', secure = true, subscription = { endpoint: 'https://fcm.googleapis.com/token' }, active = true, serverActive = true, receipt = { receivedAt: 100, shownAt: 101 }, sendError, support = true, nativeInstall, standalone = false, enabled = true, permissionResult, setupError, hangPermission = false, hangRegistration = false, hangSubscription = false } = {}) {
+function client({ permission = 'granted', secure = true, subscription = { endpoint: 'https://fcm.googleapis.com/token' }, active = true, serverActive = true, receipt = { receivedAt: 100, shownAt: 101 }, sendError, support = true, nativeInstall, standalone = false, enabled = true, focused = false, permissionResult, setupError, hangPermission = false, hangRegistration = false, hangSubscription = false } = {}) {
   if (subscription) subscription = { async unsubscribe() { calls.push('browser-unsubscribe'); subscription = null; }, options: {}, toJSON() { return { endpoint: this.endpoint }; }, ...subscription };
-  const events = new Map(), effects = [], timers = [], calls = [];
+  const events = new Map(), effects = [], timers = [], calls = [], bodies = [];
+  let focusedState = focused;
   let Controls, plugin, tested = false, clock = Date.now(), observingState = false;
   const stateChanges = []; let latePermission;
   const reg = { scope: `${origin}/dsh-task-bell/`, active: active ? { state: 'activated' } : undefined, pushManager: { async getSubscription() { calls.push('getSubscription'); return hangSubscription ? new Promise(() => {}) : subscription; }, subscribe() { throw new Error('must not subscribe during inspection'); } } };
@@ -36,12 +37,12 @@ function client({ permission = 'granted', secure = true, subscription = { endpoi
     location: { href: `${origin}/`, origin }, localStorage: { getItem() { return JSON.stringify({ enabled }); }, setItem() {} },
     atob: value => Buffer.from(value, 'base64').toString('binary'),
     EventSource: class { constructor() { calls.push('connect'); } close() {} },
-    document: { documentElement: { lang: 'en' }, addEventListener() {}, removeEventListener() {} },
+    document: { documentElement: { lang: 'en' }, hasFocus: () => focusedState, addEventListener() {}, removeEventListener() {} },
     history: { replaceState() {} },
     setTimeout(callback, milliseconds) { const timer = { callback, milliseconds, active: true }; timers.push(timer); return timer; }, clearTimeout(timer) { if (timer) timer.active = false; }, setInterval() { return 1; }, clearInterval() {},
     async fetch(_url, options) {
       if (!options.body) { calls.push('push-key'); return { ok: true, json: async () => ({ publicKey: 'BA' }) }; }
-      const value = JSON.parse(options.body); calls.push(value.action);
+      const value = JSON.parse(options.body); calls.push(value.action); bodies.push(value);
       if (value.action === 'test') {
         tested = true;
         if (sendError) return { ok: false, status: 502, json: async () => ({ error: sendError }) };
@@ -58,7 +59,8 @@ function client({ permission = 'granted', secure = true, subscription = { endpoi
   }
   const nodes = () => flatten(Controls());
   return {
-    calls, events, timers, stateChanges,
+    calls, events, timers, stateChanges, bodies,
+    setFocused(value) { focusedState = value; },
     advance(milliseconds) { clock += milliseconds; },
     text: () => nodes().flatMap(node => node.children.filter(child => typeof child === 'string')).join(''),
     resultClass: text => nodes().find(node => node.type === 'span' && node.children.includes(text))?.props.className,
@@ -150,4 +152,28 @@ test('optional installation stays an independent explicit action', async () => {
   assert.equal(installs, 0);
   await runtime.button('Install as app').props.onClick();
   assert.equal(installs, 1);
+});
+
+test('focus setting reports focus state and can opt into push while focused', async () => {
+  const runtime = client({ enabled: true, focused: true });
+  runtime.startEffects();
+  await runtime.settle();
+  const focusCalls = () => runtime.bodies.filter(body => body.action === 'focus');
+  assert.ok(focusCalls().length >= 1);
+  const initial = focusCalls().at(-1);
+  assert.equal(initial.endpoint, 'https://fcm.googleapis.com/token');
+  assert.equal(initial.focused, true);
+  assert.equal(initial.pushWhenFocused, false);
+  assert.match(initial.clientId, /^[a-z0-9]+$/);
+  const off = runtime.button('Don’t send while focused');
+  assert.ok(off);
+  assert.equal(off.props['aria-pressed'], false);
+  off.props.onClick();
+  await runtime.settle();
+  assert.ok(runtime.button('Send while focused'));
+  assert.equal(focusCalls().at(-1).pushWhenFocused, true);
+  runtime.setFocused(false);
+  runtime.events.get('blur')();
+  await runtime.settle();
+  assert.equal(focusCalls().at(-1).focused, false);
 });

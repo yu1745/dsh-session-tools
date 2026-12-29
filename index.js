@@ -28,6 +28,10 @@ export async function applyNotifications(ctx, config) {
   const input = await ctx.sessionProjections.register(notificationInput);
   ctx.effect(() => () => input.dispose());
   const clients = new Set();
+  // Live SSE connection ids from notification-enabled pages; focus reports are
+  // only accepted while their connection exists and are dropped when it closes.
+  const connectionIds = new Map();
+  const connectionOf = new Map();
   const history = [];
   const generation = randomUUID();
   let sequence = 0;
@@ -74,6 +78,11 @@ export async function applyNotifications(ctx, config) {
     if (!value || typeof value !== 'object' || Array.isArray(value)) { json(res, 400, { error: 'Invalid request' }); return; }
     let result;
     if (value.action === 'subscribe') result = await push.subscribe(value.subscription, value.url, value.locale, req.headers.origin);
+    else if (value.action === 'focus') {
+      const valid = typeof value.endpoint === 'string' && value.endpoint.length < 4096
+        && typeof value.clientId === 'string' && connectionIds.has(value.clientId);
+      result = valid ? await push.focus(value.endpoint, value.clientId, value.focused === true, value.pushWhenFocused === true) : { applied: false };
+    }
     else if (['unsubscribe', 'status', 'test', 'receipt'].includes(value.action) && typeof value.endpoint === 'string' && value.endpoint.length < 4096) {
       result = value.action === 'receipt' ? await push.receipt(value.endpoint, value.receipt, req.headers.origin) : value.action === 'test' ? await push.test(value.endpoint, value.testId) : await push[value.action](value.endpoint);
     } else { json(res, 400, { error: 'Invalid notification action' }); return; }
@@ -88,8 +97,23 @@ export async function applyNotifications(ctx, config) {
       for (const item of history) if (item.sequence > cursor) res.write(item.frame);
     }
     clients.add(res);
+    const clientParam = new URL(req.url || '/', 'http://localhost').searchParams.get('client');
+    const clientId = typeof clientParam === 'string' && /^[\w-]{1,128}$/.test(clientParam) ? clientParam : undefined;
+    if (clientId) {
+      connectionIds.set(clientId, (connectionIds.get(clientId) || 0) + 1);
+      connectionOf.set(res, clientId);
+    }
     const heartbeat = setInterval(() => res.write(': heartbeat\n\n'), 20000);
-    res.on('close', () => { clearInterval(heartbeat); clients.delete(res); });
+    res.on('close', () => {
+      clearInterval(heartbeat); clients.delete(res);
+      const id = connectionOf.get(res);
+      connectionOf.delete(res);
+      if (!id) return;
+      const remaining = (connectionIds.get(id) || 1) - 1;
+      if (remaining > 0) { connectionIds.set(id, remaining); return; }
+      connectionIds.delete(id);
+      push.releaseFocus(id);
+    });
   }));
   ctx.on('session/event', (session, event) => {
     if (session.header.origin === 'subagent' || event.type !== 'turn/end') return;

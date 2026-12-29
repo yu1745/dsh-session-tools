@@ -42,6 +42,20 @@ export function createPushService(credentials, options = {}) {
   const now = options.now || Date.now;
   let disposed = false;
   const pending = new Set();
+  // Ephemeral focus reports from live pages, keyed by device then connection.
+  // Host restarts lose them, which safely falls back to always pushing.
+  const focuses = new Map();
+  const shouldPush = id => {
+    const entries = focuses.get(id);
+    if (!entries || entries.size === 0) return true;
+    let focused = false;
+    for (const entry of entries.values()) {
+      if (!entry.focused) continue;
+      focused = true;
+      if (entry.pushWhenFocused) return true;
+    }
+    return !focused;
+  };
   const read = async () => {
     const record = await credentials.readRecord(RECORD);
     if (record?.kind !== 'grant' || record.payload?.version !== 1) throw new Error('Push credentials are unavailable');
@@ -119,7 +133,26 @@ export function createPushService(credentials, options = {}) {
       await initial;
       const id = idOf(String(endpoint));
       await change(state => { const devices = { ...state.devices }; delete devices[id]; return { ...state, devices }; });
+      focuses.delete(id);
       return { active: false };
+    },
+    async focus(endpoint, connectionId, focused, pushWhenFocused) {
+      await initial;
+      if (typeof connectionId !== 'string' || !/^[\w-]{1,128}$/.test(connectionId)) return { applied: false };
+      const id = idOf(String(endpoint));
+      const device = (await read()).devices[id];
+      if (!device) return { applied: false };
+      let entries = focuses.get(id);
+      if (!entries) { entries = new Map(); focuses.set(id, entries); }
+      entries.set(connectionId, { focused: focused === true, pushWhenFocused: pushWhenFocused === true });
+      return { applied: true };
+    },
+    releaseFocus(connectionId) {
+      if (typeof connectionId !== 'string' || !connectionId) return;
+      for (const [id, entries] of focuses) {
+        entries.delete(connectionId);
+        if (entries.size === 0) focuses.delete(id);
+      }
     },
     async status(endpoint) {
       await initial;
@@ -159,10 +192,12 @@ export function createPushService(credentials, options = {}) {
       const devices = Object.entries((await read()).devices);
       const outcomes = [];
       for (let offset = 0; offset < devices.length && !disposed; offset += 4) {
-        outcomes.push(...await Promise.all(devices.slice(offset, offset + 4).map(([id, device]) => sendOne(id, device, item))));
+        outcomes.push(...await Promise.all(devices.slice(offset, offset + 4).map(([id, device]) => shouldPush(id)
+          ? sendOne(id, device, item)
+          : Promise.resolve({ ok: true, skipped: 'focused' }))));
       }
       return outcomes;
     }); },
-    async close() { disposed = true; await Promise.allSettled([...pending, initial]); },
+    async close() { disposed = true; focuses.clear(); await Promise.allSettled([...pending, initial]); },
   };
 }

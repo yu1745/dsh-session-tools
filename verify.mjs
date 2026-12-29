@@ -117,6 +117,16 @@ const subscription = { endpoint: 'https://wns2-test.notify.windows.com/w/?token=
 assert.equal((await post({ action: 'subscribe', subscription, url: 'https://example.ts.net/', locale: 'zh' })).status, 200);
 const active = await post({ action: 'status', endpoint: subscription.endpoint });
 assert.equal(JSON.parse(active.chunks.join('')).active, true);
+const focusConnection = new Response();
+await events.handler({ method: 'GET', headers: { authorization: 'test-owner' }, url: '/dsh-task-bell/events?client=conn-verify' }, focusConnection);
+const focusBody = { action: 'focus', endpoint: subscription.endpoint, clientId: 'conn-verify', focused: true, pushWhenFocused: false };
+const focused = await post(focusBody);
+assert.equal(focused.status, 200);
+assert.equal(JSON.parse(focused.chunks.join('')).applied, true);
+focusConnection.end();
+const detached = await post(focusBody);
+assert.equal(detached.status, 200);
+assert.equal(JSON.parse(detached.chunks.join('')).applied, false, 'closing the SSE connection releases its focus state');
 assert.equal((await post({ action: 'unsubscribe', endpoint: subscription.endpoint })).status, 200);
 const inactive = await post({ action: 'status', endpoint: subscription.endpoint });
 assert.equal(JSON.parse(inactive.chunks.join('')).active, false);

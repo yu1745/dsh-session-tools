@@ -215,3 +215,24 @@ test('custom HTTPS/mailto VAPID contacts enter the real signed token and invalid
     assert.throws(() => createPushService(memoryCredentials(), { vapidSubject }), /VAPID subject/);
   }
 });
+
+test('focus reports suppress Web Push only for focused browsers unless they opt in', async () => {
+  const credentials = memoryCredentials(), device = subscription();
+  const sends = [];
+  const push = createPushService(credentials, { send: async (_subscription, payload) => { sends.push(JSON.parse(payload)); } });
+  await push.subscribe(device.value, app, 'en', new URL(app).origin);
+  assert.equal((await push.focus(device.value.endpoint, 'connection-1', true, false)).applied, true);
+  assert.deepEqual(await push.publish(item), [{ ok: true, skipped: 'focused' }]);
+  assert.equal(sends.length, 0);
+  assert.equal((await push.focus(device.value.endpoint, 'connection-1', true, true)).applied, true);
+  assert.deepEqual(await push.publish(item), [{ ok: true }]);
+  assert.equal(sends.length, 1);
+  await push.focus(device.value.endpoint, 'connection-1', false, false);
+  assert.deepEqual(await push.publish(item), [{ ok: true }]);
+  assert.equal(sends.length, 2);
+  await push.focus(device.value.endpoint, 'connection-1', true, false);
+  push.releaseFocus('connection-1');
+  assert.deepEqual(await push.publish(item), [{ ok: true }]);
+  assert.equal(sends.length, 3);
+  await push.close();
+});

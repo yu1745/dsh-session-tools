@@ -4,8 +4,8 @@ window.__ModuleLoader__.load({
     const React = require('react');
     const h = React.createElement;
     const dictionaries = {
-      zh: { title: '任务完成通知', description: '任务结束时发送系统通知，支持关闭应用窗口后接收。', enable: '允许通知', test: '测试通知', denied: '通知已被阻止，请在浏览器的网站权限中允许通知。', dismissed: '尚未允许通知，请重试。', unsupported: '当前环境不支持系统通知，请使用支持通知的浏览器，通过 HTTPS 或本机 localhost／回环地址访问。', ready: '系统通知已开启。', failed: '通知失败：{message}', done: 'DSH · 任务已完成', error: 'DSH · 任务异常结束', blocked: 'DSH · 任务需要关注', body: '会话 {id} · 点击查看结果', namedBody: '{name} · 点击查看结果', testTitle: 'DSH · 通知测试', testBody: '任务结束后会通过系统通知提醒你。', tested: '测试通知已发送。', reconnect: '通知连接已断开，正在重连…', soundHint: '提示音由系统通知设置决定。', limit: '需要联网并允许浏览器后台通知；DSH 服务需保持运行。', pushReady: '后台推送已开启，关闭应用窗口后也可接收。', pushNeeded: '尚未开启后台推送，目前仅网页打开时接收。', setupPush: '开启后台推送', busy: '处理中…', unsubscribed: '通知已关闭。' },
-      en: { title: 'Task notifications', description: 'Send system notifications when tasks end, even after closing the app window.', enable: 'Allow notifications', test: 'Test notification', denied: 'Notifications are blocked. Allow them in the browser site permissions.', dismissed: 'Notification permission was not granted. Please retry.', unsupported: 'Use a browser that supports notifications over HTTPS or local localhost/loopback.', ready: 'System notifications enabled.', failed: 'Notification failed: {message}', done: 'DSH · Task completed', error: 'DSH · Task ended with an error', blocked: 'DSH · Task needs attention', body: 'Session {id} · Click to view results', namedBody: '{name} · Click to view results', testTitle: 'DSH · Notification test', testBody: 'Finished tasks will send system notifications.', tested: 'Test notification sent.', reconnect: 'Notification connection lost. Reconnecting…', soundHint: 'Sound follows your system notification settings.', limit: 'Requires network access, browser background notifications and a running DSH server.', pushReady: 'Background push is enabled, including after closing the app window.', pushNeeded: 'Background push is not enabled. This page must stay open.', setupPush: 'Enable background push', busy: 'Working…', unsubscribed: 'Notifications disabled.' }
+      zh: { title: '任务完成通知', description: '任务结束时发送系统通知，支持关闭应用窗口后接收。', enable: '允许通知', test: '测试通知', denied: '通知已被阻止，请在浏览器的网站权限中允许通知。', dismissed: '尚未允许通知，请重试。', unsupported: '当前环境不支持系统通知，请使用支持通知的浏览器，通过 HTTPS 或本机 localhost／回环地址访问。', ready: '系统通知已开启。', failed: '通知失败：{message}', done: 'DSH · 任务已完成', error: 'DSH · 任务异常结束', blocked: 'DSH · 任务需要关注', body: '会话 {id} · 点击查看结果', namedBody: '{name} · 点击查看结果', testTitle: 'DSH · 通知测试', testBody: '任务结束后会通过系统通知提醒你。', tested: '测试通知已发送。', reconnect: '通知连接已断开，正在重连…', soundHint: '提示音由系统通知设置决定。', limit: '需要联网并允许浏览器后台通知；DSH 服务需保持运行。', focusTitle: '聚焦窗口推送', focusDescription: '窗口处于焦点时是否仍通过 Web Push 发送通知；窗口不在焦点时始终发送。点击切换。', focusPushOn: '聚焦时发送', focusPushOff: '聚焦时不发送', pushReady: '后台推送已开启，关闭应用窗口后也可接收。', pushNeeded: '尚未开启后台推送，目前仅网页打开时接收。', setupPush: '开启后台推送', busy: '处理中…', unsubscribed: '通知已关闭。' },
+      en: { title: 'Task notifications', description: 'Send system notifications when tasks end, even after closing the app window.', enable: 'Allow notifications', test: 'Test notification', denied: 'Notifications are blocked. Allow them in the browser site permissions.', dismissed: 'Notification permission was not granted. Please retry.', unsupported: 'Use a browser that supports notifications over HTTPS or local localhost/loopback.', ready: 'System notifications enabled.', failed: 'Notification failed: {message}', done: 'DSH · Task completed', error: 'DSH · Task ended with an error', blocked: 'DSH · Task needs attention', body: 'Session {id} · Click to view results', namedBody: '{name} · Click to view results', testTitle: 'DSH · Notification test', testBody: 'Finished tasks will send system notifications.', tested: 'Test notification sent.', reconnect: 'Notification connection lost. Reconnecting…', soundHint: 'Sound follows your system notification settings.', limit: 'Requires network access, browser background notifications and a running DSH server.', focusTitle: 'Push while focused', focusDescription: 'Whether to still send notifications through Web Push while the window is focused. Notifications are always sent when the window is not focused. Click to toggle.', focusPushOn: 'Send while focused', focusPushOff: 'Don’t send while focused', pushReady: 'Background push is enabled, including after closing the app window.', pushNeeded: 'Background push is not enabled. This page must stay open.', setupPush: 'Enable background push', busy: 'Working…', unsubscribed: 'Notifications disabled.' }
     };
     Object.assign(dictionaries.zh, {
       receiptHelp: '若通知已送达但没有回执，可能是旧版通知组件。可关闭再开启通知以更新组件，然后重试；仍无回执时请检查网络和浏览器后台运行设置。', enabling: '正在开启…', disabling: '正在关闭…', enableNotification: '开启通知', timeout: '操作超时，请重试并检查浏览器权限。', unavailable: '通知暂不可用，请检查浏览器权限和网络后重试。', disable: '关闭通知', repairAndDiagnose: '重新开启并自检', enableAndDiagnose: '开启并自检', diagnose: '通知自检', checking: '正在自检…', diagnosticTitle: '通知自检结果', secure: '安全上下文', notificationAPI: 'Notification API', workerAPI: 'Service Worker API', pushAPI: 'Push API', permission: '通知权限', workerActive: 'Service Worker 已激活', sse: '网页实时连接（SSE）', browserSubscription: '浏览器推送订阅', serverSubscription: '服务端推送订阅', accepted: '推送服务接受', received: 'Service Worker 收到', shown: 'showNotification 调用成功', yes: '通过', no: '未通过', unknown: '未检查', pending: '等待回执', timedOut: '未收到回执，尚未验证', permissionGranted: '已允许', permissionDefault: '未授权，请单独点击通知开关授权', permissionDenied: '已阻止，请在浏览器网站权限中修改', sseOff: '通知开关已关闭', sseDisconnected: '未连接／重连中', testSkipped: '未发送测试：请先允许通知并开启后台推送，再运行自检。', manualCheck: '人工检查：请确认你看到了测试通知，并点击它确认能返回此页面。浏览器回执只能证明收到推送及通知接口调用成功，无法验证系统横幅、声音或窗口是否实际置前。', pwaOptional: '安装为应用是可选项，不是通知的必要条件。', pwaStandalone: '当前正在独立应用窗口中运行。', pwaMenu: '若浏览器支持，可使用浏览器菜单中的安装／添加到主屏幕入口；没有安装入口也可以继续使用普通网页。', install: '安装为应用', installing: '正在请求安装…', installed: '浏览器已完成安装或打开应用的操作。', installCancelled: '安装已取消或无法完成。', installFailed: '无法开始安装，请使用浏览器提供的安装入口。', testFailed: '测试投递未完成：{message}', changedTest: '另一项测试替换了本次测试，请重新自检。'
@@ -20,7 +20,7 @@ window.__ModuleLoader__.load({
         for (const [language, dict] of Object.entries(dictionaries)) locale.register('taskBell', language, dict);
         const t = locale.bind('taskBell');
         const key = 'dsh-task-bell.preferences.v1';
-        let preferences = { enabled: false };
+        let preferences = { enabled: false, pushWhenFocused: false };
         try { preferences = { ...preferences, ...JSON.parse(localStorage.getItem(key) || '{}') }; } catch {}
         let state = { ...preferences, message: '', connected: false, pushActive: false, busy: false };
         let registrationPromise;
@@ -35,6 +35,8 @@ window.__ModuleLoader__.load({
         }
         let operationRevision = 0;
         let restoring = false;
+        let subscriptionEndpoint;
+        const connectionId = Math.random().toString(36).slice(2) + Date.now().toString(36);
         const subscribers = new Set();
         let source, disposed = false;
         const patch = change => { state = { ...state, ...change }; for (const fn of subscribers) fn(); };
@@ -80,6 +82,16 @@ window.__ModuleLoader__.load({
           if (!response.ok) throw Object.assign(new Error(value.error || `HTTP ${response.status}`), { status: response.status });
           return value;
         }
+        let focusReport = Promise.resolve();
+        function reportFocus() {
+          if (disposed || !state.enabled || !state.pushActive || !subscriptionEndpoint) return;
+          const payload = {
+            endpoint: subscriptionEndpoint, clientId: connectionId,
+            focused: typeof document.hasFocus === 'function' && document.hasFocus() === true,
+            pushWhenFocused: state.pushWhenFocused === true,
+          };
+          focusReport = focusReport.then(() => api('focus', payload)).catch(() => {});
+        }
         async function show(title, body, item) {
           if (disposed || !state.enabled || typeof Notification === 'undefined' || Notification.permission !== 'granted') return false;
           const reg = await registration();
@@ -118,6 +130,7 @@ window.__ModuleLoader__.load({
           const locale = document.documentElement.lang.toLowerCase().startsWith('en') ? 'en' : 'zh';
           await api('subscribe', { subscription: subscription.toJSON(), url: location.href, locale });
           current();
+          subscriptionEndpoint = subscription.endpoint;
           save({ enabled: true });
           patch({ pushActive: true, message: '' });
           connect();
@@ -134,6 +147,7 @@ window.__ModuleLoader__.load({
               await bounded(subscription.unsubscribe());
             }
             diagnosticRevision++; clearTimeout(diagnosticTimer);
+            subscriptionEndpoint = undefined;
             save({ enabled: false }); patch({ pushActive: false, message: '' }); connect();
           } catch (error) { fail(error); }
           finally { patch({ busy: false }); }
@@ -146,11 +160,13 @@ window.__ModuleLoader__.load({
             const reg = await existingRegistration();
             const subscription = await bounded(reg?.pushManager?.getSubscription());
             if (disposed || state.busy || revision !== operationRevision) return;
-            if (!subscription) { patch({ pushActive: false }); return; }
+            if (!subscription) { subscriptionEndpoint = undefined; patch({ pushActive: false }); return; }
+            subscriptionEndpoint = subscription.endpoint;
             const status = await api('status', { endpoint: subscription.endpoint });
             if (disposed || state.busy || revision !== operationRevision) return;
             patch({ pushActive: status.active });
             if (status.active && !state.enabled) { save({ enabled: true }); connect(); }
+            else if (status.active) reportFocus();
             if (status.lastDelivery?.ok === false) fail(new Error(status.lastDelivery.error));
           } catch (error) { if (!disposed && revision === operationRevision && state.enabled) fail(error); }
           finally { restoring = false; }
@@ -178,8 +194,10 @@ window.__ModuleLoader__.load({
           source?.close(); source = undefined;
           patch({ connected: false });
           if (!state.enabled || disposed) return;
-          source = new EventSource(new URL('dsh-task-bell/events', new URL('.', location.href)));
-          source.onopen = () => patch({ connected: true });
+          const eventsUrl = new URL('dsh-task-bell/events', new URL('.', location.href));
+          eventsUrl.searchParams.set('client', connectionId);
+          source = new EventSource(eventsUrl);
+          source.onopen = () => { patch({ connected: true }); reportFocus(); };
           source.onerror = () => patch({ connected: false });
           source.onmessage = event => { try { deliver(JSON.parse(event.data)).catch(fail); } catch (error) { fail(error); } };
         }
@@ -316,18 +334,29 @@ window.__ModuleLoader__.load({
           React.useSyncExternalStore(fn => locale.subscribe(fn), () => locale.getLocale());
           const denied = typeof Notification !== 'undefined' && Notification.permission === 'denied';
           const status = state.message;
-          return h('div', { className: 'taskBell-row' },
+          const toggleFocusPush = () => {
+            save({ pushWhenFocused: !state.pushWhenFocused });
+            reportFocus();
+          };
+          return h(React.Fragment, null,
             h('style', null, styles),
-            h('div', { className: 'taskBell-copy' },
-              h('div', { className: 'taskBell-title' }, t('title')),
-              h('div', { className: 'taskBell-description' }, t('description')),
-              h('div', { className: 'taskBell-description' }, t('soundHint')),
-              h('div', { className: 'taskBell-description' }, t('limit')),
-              h('div', { className: 'taskBell-description', role: 'status', 'aria-live': 'polite' }, status),
-              h('div', { role: 'status', 'aria-live': 'polite' }, value.installMessage ? t(value.installMessage) : '')),
-            h('div', { className: 'taskBell-actions' },
-              canInstall() && !value.installComplete && h('button', { type: 'button', className: 'taskBell-button', 'aria-disabled': !!value.installBusy, onClick: () => installApp() }, t(value.installBusy ? 'installing' : 'install')),
-              h('button', { type: 'button', className: 'taskBell-button', disabled: value.busy, onClick: () => (value.enabled ? disable() : enable()).catch(fail) }, t(value.busy ? value.action || 'enabling' : value.enabled ? 'disable' : 'enableNotification'))));
+            h('div', { className: 'taskBell-row' },
+              h('div', { className: 'taskBell-copy' },
+                h('div', { className: 'taskBell-title' }, t('title')),
+                h('div', { className: 'taskBell-description' }, t('description')),
+                h('div', { className: 'taskBell-description' }, t('soundHint')),
+                h('div', { className: 'taskBell-description' }, t('limit')),
+                h('div', { className: 'taskBell-description', role: 'status', 'aria-live': 'polite' }, status),
+                h('div', { role: 'status', 'aria-live': 'polite' }, value.installMessage ? t(value.installMessage) : '')),
+              h('div', { className: 'taskBell-actions' },
+                canInstall() && !value.installComplete && h('button', { type: 'button', className: 'taskBell-button', 'aria-disabled': !!value.installBusy, onClick: () => installApp() }, t(value.installBusy ? 'installing' : 'install')),
+                h('button', { type: 'button', className: 'taskBell-button', disabled: value.busy, onClick: () => (value.enabled ? disable() : enable()).catch(fail) }, t(value.busy ? value.action || 'enabling' : value.enabled ? 'disable' : 'enableNotification')))),
+            h('div', { className: 'taskBell-row' },
+              h('div', { className: 'taskBell-copy' },
+                h('div', { className: 'taskBell-title' }, t('focusTitle')),
+                h('div', { className: 'taskBell-description' }, t('focusDescription'))),
+              h('div', { className: 'taskBell-actions' },
+                h('button', { type: 'button', className: 'taskBell-button', 'aria-pressed': value.pushWhenFocused === true, onClick: toggleFocusPush }, t(value.pushWhenFocused ? 'focusPushOn' : 'focusPushOff')))));
         }
         ctx.slots.inject('settings.general.item', () => ctx.slots.register({ name: 'settings.general.item', id: 'task-bell', order: 80 }, Controls));
         ctx.effect(() => {
@@ -352,6 +381,7 @@ window.__ModuleLoader__.load({
             } catch {}
           };
           const onResume = () => { if (document.visibilityState === 'visible') void restorePush(); };
+          const onFocusChange = () => { reportFocus(); };
           const statusTimer = setInterval(() => { if (state.enabled) void restorePush(); }, 60000);
           const onMessage = event => {
             if (event.origin !== location.origin) return;
@@ -369,6 +399,9 @@ window.__ModuleLoader__.load({
           window.addEventListener('storage', onStorage);
           window.addEventListener('focus', onResume);
           document.addEventListener('visibilitychange', onResume);
+          window.addEventListener('focus', onFocusChange);
+          window.addEventListener('blur', onFocusChange);
+          document.addEventListener('visibilitychange', onFocusChange);
           navigator.serviceWorker?.addEventListener('message', onMessage);
           const url = new URL(location.href);
           if (url.searchParams.get('taskBellSession')) {
@@ -388,6 +421,9 @@ window.__ModuleLoader__.load({
             window.removeEventListener('storage', onStorage);
             window.removeEventListener('focus', onResume);
             document.removeEventListener('visibilitychange', onResume);
+            window.removeEventListener('focus', onFocusChange);
+            window.removeEventListener('blur', onFocusChange);
+            document.removeEventListener('visibilitychange', onFocusChange);
             navigator.serviceWorker?.removeEventListener('message', onMessage);
           };
         });
