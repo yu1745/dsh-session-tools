@@ -12,7 +12,7 @@ import { AUTO_ARCHIVE_DAYS, installIndependentAutoArchive } from "./no-workspace
 export { archiveIndependentSessions, installIndependentAutoArchive } from "./no-workspace-archive.js";
 
 export const name = "yu-no-workspace";
-export const inject = ["typert", "workspaceRegistry", "sessionController", "sessionQuery", "timer"];
+export const inject = ["typert", "workspaceRegistry", "sessionController", "sessionQuery", "std:timer"];
 export const Config = z.object({
   directory: z.string().default(independentWorkspaceDirectory),
   autoArchiveDays: z.union(AUTO_ARCHIVE_DAYS.map((days) => z.const(days))).default(0).volatile(),

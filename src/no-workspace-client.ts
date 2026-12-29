@@ -1,6 +1,12 @@
 import { noWorkspaceRemoteInfo } from "./no-workspace-remote.js";
 import { groupIndependentWorkspaces, isIndependentWorkspace } from "./no-workspace-group.js";
 
+/** Register teardown for both modern `ctx.effect` and legacy `dispose` events. */
+function onCleanup(ctx: any, cleanup: () => void | Promise<void>) {
+  if (ctx.effect) ctx.effect(() => cleanup);
+  else ctx.on?.("dispose", cleanup);
+}
+
 /** Fold only this extension's directories in the browser; Host workspaces remain independent. */
 export async function installNoWorkspace(ctx: any) {
   // Cordis gives each plugin a different traced service wrapper. Store ownership
@@ -14,7 +20,7 @@ export async function installNoWorkspace(ctx: any) {
     mount.ready.catch(() => { if (registry[mountKey] === mount) delete registry[mountKey]; });
   }
   mount.users.add(ctx);
-  ctx.on?.("dispose", async () => {
+  onCleanup(ctx, async () => {
     mount.users.delete(ctx);
     if (mount.owner !== ctx) return;
     try {
@@ -36,7 +42,7 @@ export async function installNoWorkspace(ctx: any) {
       const waiting = (globalThis as any)[installed] as Set<() => void>;
       const takeOver = () => setup(ready);
       waiting.add(takeOver);
-      ready.on("dispose", () => waiting.delete(takeOver));
+      onCleanup(ready, () => { waiting.delete(takeOver); });
       return;
     }
     const waiting = new Set<() => void>();
@@ -107,11 +113,11 @@ export async function installNoWorkspace(ctx: any) {
       }
     }
     navigation.startSession = function (workspaceId?: string, options?: any) {
-      if (workspaceId !== undefined && !managed(workspaceId)) return originalStart.call(navigation, workspaceId, options);
+      if (rawDepth > 0 || workspaceId !== undefined && !managed(workspaceId)) return originalStart.call(navigation, workspaceId, options);
       void createAndOpen(options);
     };
     navigation.openWorkspace = function (workspaceId: string, beforeOpen?: (id: string) => void, options?: any) {
-      if (!managed(workspaceId)) return originalOpen.call(navigation, workspaceId, beforeOpen, options);
+      if (rawDepth > 0 || !managed(workspaceId)) return originalOpen.call(navigation, workspaceId, beforeOpen, options);
       return createAndOpen(options, beforeOpen, true);
     };
     workspaces.rename = function (id: string, title: string) {
@@ -132,7 +138,7 @@ export async function installNoWorkspace(ctx: any) {
       directory = result.value.directory;
       list.invalidate();
     }).catch((error: unknown) => console.error("[session-tools] workspace group:", error));
-    ready.on("dispose", () => {
+    onCleanup(ready, () => {
       disposed = true;
       delete (globalThis as any)[installed];
       if (navigation.startSession !== originalStart) navigation.startSession = originalStart;

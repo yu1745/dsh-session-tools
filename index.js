@@ -22,7 +22,7 @@ export const Config = z.object({
     .description('跳过 cwd 含此路径段的会话。空数组表示不按此规则跳过。'),
 });
 
-export const inject = ['webServer', 'connection', 'credentials', 'sessionProjections', 'sessionTitle', 'typert', 'workspaceRegistry', 'sessionController', 'sessionQuery', 'timer'];
+export const inject = ['webServer', 'connection', 'credentials', 'sessionProjections', 'sessionTitle', 'typert', 'workspaceRegistry', 'sessionController', 'sessionQuery', 'std:timer'];
 export async function applyNotifications(ctx, config) {
   const rules = skipRules(config);
   const input = await ctx.sessionProjections.register(notificationInput);

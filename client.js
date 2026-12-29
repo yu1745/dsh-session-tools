@@ -17,7 +17,7 @@ window.__ModuleLoader__.load({
       inject: ['slots', 'locale', 'uiWorkspace'],
       apply(ctx) {
         const locale = ctx.locale;
-        for (const [language, dict] of Object.entries(dictionaries)) locale.register('taskBell', language, dict);
+        const unregisterLocales = Object.entries(dictionaries).map(([language, dict]) => locale.register('taskBell', language, dict));
         const t = locale.bind('taskBell');
         const key = 'dsh-task-bell.preferences.v1';
         let preferences = { enabled: false, pushWhenFocused: false };
@@ -412,6 +412,7 @@ window.__ModuleLoader__.load({
           void restorePush();
           return () => {
             disposed = true; source?.close();
+            for (const unregister of unregisterLocales) unregister?.();
             diagnosticRevision++;
             clearTimeout(diagnosticTimer);
             deferredInstallPrompt = undefined;
