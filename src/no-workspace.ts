@@ -9,6 +9,7 @@ export const independentWorkspaceDirectory = join(
 );
 import { noWorkspaceRemoteInfo } from "./no-workspace-remote.js";
 import { AUTO_ARCHIVE_DAYS, installIndependentAutoArchive } from "./no-workspace-archive.js";
+import { isIndependentWorkspace } from "./no-workspace-group.js";
 export { archiveIndependentSessions, installIndependentAutoArchive } from "./no-workspace-archive.js";
 
 export const name = "yu-no-workspace";
@@ -50,6 +51,49 @@ class NoWorkspace extends TypertRemoteService {
   async create(): Promise<{ workspaceId: string }> {
     return createIndependentWorkspace(this.directory, (this.ctx as any).workspaceRegistry);
   }
+
+  async moveSession(sessionId: string, targetWorkspaceId: string): Promise<{ workspaceId: string }> {
+    return moveIndependentSession(this.ctx, this.directory, sessionId, targetWorkspaceId);
+  }
+}
+
+/** Move one account entry from its independent workspace to an ordinary project. */
+export async function moveIndependentSession(
+  ctx: any, directory: string, sessionId: string, targetWorkspaceId: string,
+): Promise<{ workspaceId: string }> {
+  const registry = ctx.workspaceRegistry;
+  const view = (workspace: any) => ({
+    workspaceId: workspace.id,
+    path: registry.environments.mainDirectory(workspace.defaultEnvironmentId),
+    title: workspace.title,
+    sessionIds: workspace.sessionIds,
+  });
+  const source = registry.resolveBySession(sessionId);
+  if (!source || !isIndependentWorkspace(view(source), directory)) {
+    throw new Error("只能迁移「不在工作区工作」下的会话");
+  }
+  const target = registry.get(targetWorkspaceId);
+  if (!target) throw new Error("目标工程不存在");
+  if (isIndependentWorkspace(view(target), directory)) throw new Error("不能迁移到「不在工作区工作」分组");
+  if (target.id === source.id) throw new Error("目标工程与当前工程相同");
+  const agent = ctx.get?.("agents")?.get?.(sessionId);
+  if (agent?.status === "running") throw new Error("会话正在运行，请等待其结束后再迁移");
+  await source.detachSession(sessionId);
+  try {
+    await target.attachSession(sessionId);
+  } catch (error) {
+    try { await source.attachSession(sessionId); }
+    catch (rollbackError) { ctx.logger?.warn("恢复独立工程归属失败 %s: %s", sessionId, rollbackError); }
+    throw error;
+  }
+  // Every independent workspace is a one-session shell; remove it once empty
+  // so the sidebar does not keep an empty "outside workspace" group. The
+  // folder and session log stay on disk, and the session keeps its own cwd.
+  if (source.sessionIds.length === 0) {
+    try { await registry.delete(source.id); }
+    catch (error) { ctx.logger?.warn("清理空的独立工程失败 %s: %s", source.id, error); }
+  }
+  return { workspaceId: target.id };
 }
 
 export function apply(ctx: any, config: { directory: string; autoArchiveDays?: number | { get(): number } }) {
