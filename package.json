@@ -1,6 +1,6 @@
 {
   "name": "@local/dsh-task-bell",
-  "version": "2.0.9",
+  "version": "2.0.10",
   "dependencies": {
     "@deepseek-ai/cordis": "~4.2.2-alpha.3",
     "@deepseek-ai/schemastery": "~3.20.2-alpha.3",
@@ -51,6 +51,7 @@
         "@deepseek-ai/dsh-client-ui-sidebar",
         "@deepseek-ai/dsh-client-ui-settings-general",
         "@deepseek-ai/dsh-client-ui-workspace",
+        "@deepseek-ai/dsh-client-ui-primitives",
         "@deepseek-ai/dsh-api-remotes"
       ]
     }

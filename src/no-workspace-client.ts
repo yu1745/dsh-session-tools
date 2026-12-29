@@ -30,6 +30,16 @@ function moveCopyForCurrentLanguage() {
   return lang.toLowerCase().startsWith("en") ? moveCopy.en : moveCopy.zh;
 }
 
+/** Load DSH's own menu/modal atoms only in the browser module loader. */
+let primitivesModule: any;
+function primitives() {
+  if (!primitivesModule) {
+    if (typeof require !== "function") throw new Error("DSH UI primitives are unavailable");
+    primitivesModule = require("@deepseek-ai/dsh-client-ui-primitives/client");
+  }
+  return primitivesModule;
+}
+
 /** The independent workspace that accounts one session, if any. */
 export function sourceIndependentWorkspace(items: readonly any[], directory: string | undefined, sessionId: string) {
   if (directory === undefined) return undefined;
@@ -43,22 +53,15 @@ export function independentMoveTargets(items: readonly any[], directory: string 
 }
 
 const moveDialogCss = `
-  .yu-move-overlay{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.32)}
-  .yu-move-panel{width:min(440px,100%);max-height:min(70vh,560px);display:flex;flex-direction:column;box-sizing:border-box;padding:20px;border-radius:14px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);box-shadow:0 12px 40px rgba(0,0,0,.24);font-family:inherit}
-  .yu-move-title{font-size:16px;font-weight:500;line-height:24px}
-  .yu-move-desc{margin-top:4px;font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary)}
-  .yu-move-list{margin-top:14px;display:flex;flex-direction:column;gap:4px;overflow:auto;min-height:0}
-  .yu-move-item{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;padding:9px 10px;border:0;border-radius:8px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+  .yu-move-list{display:flex;flex-direction:column;gap:2px;overflow:auto;min-height:0;max-height:min(46vh,360px)}
+  .yu-move-item{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;padding:7px 8px;border:0;border-radius:var(--dsw-radius-md);background:transparent;color:var(--dsw-alias-label-primary);font:inherit;text-align:left;cursor:pointer}
   .yu-move-item:hover:not(:disabled){background:var(--dsw-alias-bg-layer-2)}
-  .yu-move-item:focus-visible,.yu-move-button:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}
-  .yu-move-item:disabled,.yu-move-button:disabled{cursor:default;opacity:.5}
-  .yu-move-item-title{font-size:14px;line-height:20px}
-  .yu-move-item-path{max-width:100%;font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere}
+  .yu-move-item:focus-visible{background:var(--dsw-alias-interactive-bg-hover);outline:none}
+  .yu-move-item:disabled{cursor:default;opacity:.4}
+  .yu-move-item-title{font-size:13px;line-height:20px}
+  .yu-move-item-path{max-width:100%;font-size:11px;line-height:16px;color:var(--dsw-alias-label-tertiary);overflow-wrap:anywhere}
   .yu-move-empty{margin-top:14px;font-size:13px;line-height:20px;color:var(--dsw-alias-label-secondary)}
   .yu-move-error{margin-top:10px;font-size:12px;line-height:18px;color:var(--dsw-alias-state-error-primary);overflow-wrap:anywhere}
-  .yu-move-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
-  .yu-move-button{border:0;border-radius:8px;padding:7px 12px;background:transparent;color:inherit;font:inherit;font-size:13px;line-height:20px;cursor:pointer}
-  .yu-move-button:hover:not(:disabled){background:var(--dsw-alias-bg-layer-2)}
 `;
 
 /** Register teardown for both modern `ctx.effect` and legacy `dispose` events. */
@@ -216,10 +219,12 @@ export async function installNoWorkspace(ctx: any) {
       if (!ownerOf(props.sessionId) || session?.blank === true) return null;
       const running = session?.running === true;
       const text = moveCopyForCurrentLanguage();
-      return React.createElement("button", {
-        type: "button", role: "menuitem", disabled: running,
-        title: running ? text.busy : undefined,
-        onClick: () => {
+      const { MenuItemButton, IconFolderOpenOutlineRegular } = primitives();
+      return React.createElement(MenuItemButton, {
+        icon: React.createElement(IconFolderOpenOutlineRegular, { size: 16 }),
+        disabled: running,
+        disabledReason: running ? text.busy : undefined,
+        onSelect: () => {
           if (running) return;
           setMenuOpen(false);
           setMoveTarget({ sessionId: props.sessionId });
@@ -232,14 +237,9 @@ export async function installNoWorkspace(ctx: any) {
       const [busy, setBusy] = useState(false);
       const [error, setError] = useState("");
       useEffect(() => { setBusy(false); setError(""); }, [current?.sessionId]);
-      useEffect(() => {
-        if (!current) return;
-        const onKeyDown = (event: KeyboardEvent) => { if (event.key === "Escape" && !busy) setMoveTarget(null); };
-        window.addEventListener("keydown", onKeyDown);
-        return () => window.removeEventListener("keydown", onKeyDown);
-      }, [current, busy]);
       if (!current) return null;
       const text = moveCopyForCurrentLanguage();
+      const { Modal, Button } = primitives();
       const targets = candidateProjects();
       const close = () => { if (!busy) setMoveTarget(null); };
       const choose = async (workspaceId: string) => {
@@ -253,15 +253,11 @@ export async function installNoWorkspace(ctx: any) {
           setError(text.failed.replace("{message}", String((failure as any)?.message ?? failure)));
         } finally { setBusy(false); }
       };
-      return React.createElement("div", {
-        className: "yu-move-overlay",
-        onClick: (event: any) => { if (event.target === event.currentTarget) close(); },
-      }, React.createElement("div", {
-        className: "yu-move-panel", role: "dialog", "aria-modal": true, "aria-labelledby": "yu-move-title",
+      return React.createElement(Modal, {
+        open: true, onClose: close, closeLabel: text.cancel, title: text.title, description: text.description,
+        footer: React.createElement(Button, { variant: "outline", disabled: busy, onClick: close }, busy ? text.moving : text.cancel),
       },
         React.createElement("style", null, moveDialogCss),
-        React.createElement("div", { className: "yu-move-title", id: "yu-move-title" }, text.title),
-        React.createElement("div", { className: "yu-move-desc" }, text.description),
         targets.length === 0
           ? React.createElement("div", { className: "yu-move-empty" }, text.empty)
           : React.createElement("div", { className: "yu-move-list" }, targets.map((target: any) => React.createElement("button", {
@@ -270,9 +266,7 @@ export async function installNoWorkspace(ctx: any) {
             },
             React.createElement("span", { className: "yu-move-item-title" }, target.title || target.path),
             React.createElement("span", { className: "yu-move-item-path" }, target.path)))),
-        error ? React.createElement("div", { className: "yu-move-error", role: "alert" }, error) : null,
-        React.createElement("div", { className: "yu-move-actions" },
-          React.createElement("button", { type: "button", className: "yu-move-button", disabled: busy, onClick: close }, busy ? text.moving : text.cancel))));
+        error ? React.createElement("div", { className: "yu-move-error", role: "alert" }, error) : null);
     }
     if (ready.slots) {
       ready.slots.inject("sidebar.workspaces.session.menu.item", () => ready.slots.register({
